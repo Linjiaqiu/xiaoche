@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="校园快递智能小车收费终端演示版：单号识别、件型判定、计费与收款演示。" />
+<title>校园快递智能小车 · 智能收费终端（演示版）</title>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<!-- ===== 图标库 ===== -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-rates" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 17v-5M12.5 17V8M17 17v-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 15h18M4.5 15 6 9.6A2 2 0 0 1 7.9 8h8.2a2 2 0 0 1 1.9 1.4L19.5 15"/><rect x="3" y="14" width="18" height="4.5" rx="1.6"/><circle cx="7.5" cy="19.2" r="1.4"/><circle cx="16.5" cy="19.2" r="1.4"/><path d="M9 11.5h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.1"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 6.5V5.6A1.6 1.6 0 0 0 13.4 4H5.6A1.6 1.6 0 0 0 4 5.6v7.8A1.6 1.6 0 0 0 5.6 15h1"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 16h10v4H7z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10M8 10.5l4 4 4-4M5 19h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-10.4A6.5 6.5 0 0 0 5.5 10.6C5.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z"/><path d="m4 7.2 8 4.3 8-4.3M12 11.5V21"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 3 6 13.2h4.8L10 21l7.6-10.4h-5L13.4 3Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 5 5.8v5.6c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V5.8L12 3.2Z"/><path d="m9 11.8 2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 20V9M6 9l-3 3M6 9l3 3M12 20v-7M12 13l-2.5 2.5M12 13l2.5 2.5M18 20V5M18 5l-2.5 2.5M18 5l2.5 2.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.4 8.4 0 1 0 20 14.4Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.6 5.6a3 3 0 0 0 5.2 0L5 8ZM19 8l-2.6 5.6a3 3 0 0 0 5.2 0L19 8Z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20a7.4 7.4 0 0 1 14.4 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5 2.9 20h18.2L12 4.5Z"/><path d="M12 10v4.2M12 17.2v.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l.8 12.1A1.6 1.6 0 0 0 8.9 20.6h6.2a1.6 1.6 0 0 0 1.6-1.5L17.5 7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="12" rx="2.4"/><path d="M3 10h18M16 14.2h2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM19 14h1M14 19h1.6M18.5 18.5v1.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M11.6 3.5H20v8.4l-8.6 8.6a2 2 0 0 1-2.8 0L3.9 15.4a2 2 0 0 1 0-2.8l7.7-9.1Z"/><circle cx="16.2" cy="7.8" r="1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ===== 侧边栏 ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="13" width="19" height="8" rx="2.6" fill="#fff" opacity=".92"/>
+          <path d="M22 15h4.2a2 2 0 0 1 1.7 1l1.6 2.6V21H22z" fill="#9FF3DE"/>
+          <circle cx="9" cy="22.5" r="2.4" fill="#0B1220"/><circle cx="23" cy="22.5" r="2.4" fill="#0B1220"/>
+          <circle cx="9" cy="22.5" r="1" fill="#9FF3DE"/><circle cx="23" cy="22.5" r="1" fill="#9FF3DE"/>
+          <rect x="6" y="6" width="9" height="6" rx="1.6" fill="#9FF3DE"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>低空破晓</b>
+        <span>校园快递智能小车</span>
+      </div>
+    </div>
+
+    <div class="side-label">收费终端 · CQ-TERM-01</div>
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" type="button" data-view="charge">
+        <svg class="ic"><use href="#i-scan"></use></svg><span>收件收费</span><em class="nav-tag">主流程</em>
+      </button>
+      <button class="nav-item" type="button" data-view="batch">
+        <svg class="ic"><use href="#i-layers"></use></svg><span>多件合并结算</span>
+      </button>
+      <button class="nav-item" type="button" data-view="rates">
+        <svg class="ic"><use href="#i-rates"></use></svg><span>收费标准</span>
+      </button>
+      <button class="nav-item" type="button" data-view="stats">
+        <svg class="ic"><use href="#i-chart"></use></svg><span>订单与营收</span>
+      </button>
+      <button class="nav-item" type="button" data-view="fleet">
+        <svg class="ic"><use href="#i-car"></use></svg><span>小车调度</span>
+      </button>
+    </nav>
+
+    <div class="side-status">
+      <div class="side-status-row"><span class="live-dot"></span>调度系统在线 · 1 台车辆</div>
+      <div class="side-note">演示环境 · 全站数据本地模拟</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ===== 顶栏 ===== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-btn" type="button" id="btnMenu" aria-label="菜单">
+          <svg class="ic"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="page-title">
+          <span class="page-eyebrow">校园末端配送</span>
+          <h1 id="pageTitle">收件收费</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="env-badge"><span class="live-dot"></span>演示环境</span>
+        <div class="clock"><svg class="ic"><use href="#i-clock"></use></svg><span id="clock">--:--:--</span></div>
+        <div class="user-chip">
+          <div class="avatar">林</div>
+          <div class="user-meta">
+            <b id="operatorName">林同学</b>
+            <span id="userTier">学生认证 · 普通会员</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ================= 收件收费 ================= -->
+      <section class="view is-active" id="view-charge" data-title="收件收费">
+        <div class="view-head">
+          <div>
+            <h2>收件收费</h2>
+            <p>输入快递单号 → 系统判定小件 / 大件 → 生成应收费用并完成收款演示。</p>
+          </div>
+          <div class="head-actions">
+            <span class="badge badge-soft"><svg class="ic"><use href="#i-shield"></use></svg>数据本地模拟</span>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnResetFlow">
+              <svg class="ic"><use href="#i-refresh"></use></svg>重置流程
+            </button>
+          </div>
+        </div>
+
+        <ol class="stepper" id="stepper">
+          <li class="step is-active" data-step="1"><span class="dot">1</span><div><b>识别单号</b><small>承运商与校验位</small></div></li>
+          <li class="step" data-step="2"><span class="dot">2</span><div><b>件型判定</b><small>尺寸与重量</small></div></li>
+          <li class="step" data-step="3"><span class="dot">3</span><div><b>计费收款</b><small>增值服务与支付</small></div></li>
+        </ol>
+
+        <div class="charge-layout">
+          <div class="charge-main">
+
+            <!-- 步骤 1 -->
+            <div class="panel step-panel" data-panel="1">
+              <div class="panel-head">
+                <h3>第一步 · 快递单号</h3>
+                <span class="muted">支持顺丰、京东、中通、圆通、韵达、申通、EMS、极兔、德邦</span>
+              </div>
+
+              <div class="waybill-input" id="waybillWrap">
+                <svg class="ic ic-lg"><use href="#i-scan"></use></svg>
+                <input id="waybillInput" class="waybill-field" type="text" inputmode="text"
+                       maxlength="24" autocomplete="off" spellcheck="false"
+                       placeholder="扫描或输入快递单号，例如 SF123456789012" />
+                <button class="btn btn-soft btn-sm" type="button" id="btnGenerate">生成演示单号</button>
+              </div>
+              <div class="waybill-msg" id="waybillMsg"></div>
+
+              <div class="spot-result" id="waybillResult" hidden></div>
+
+              <div class="form-grid two">
+                <label class="field">
+                  <span class="label">收件目的地（驿站 → 点位）</span>
+                  <select id="destSelect" class="input"></select>
+                  <span class="hint" id="destHint">—</span>
+                </label>
+                <div class="field">
+                  <span class="label">收件人信息</span>
+                  <div class="readonly-box" id="receiverBox">识别单号后自动匹配收件人、手机尾号与取件码</div>
+                </div>
+              </div>
+
+              <div class="panel-foot">
+                <span class="muted">单号识别与校验均为前端模拟规则，不连接任何真实快递接口。</span>
+                <button class="btn btn-primary" type="button" id="btnToStep2" disabled>
+                  下一步：件型判定<svg class="ic"><use href="#i-arrow"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 步骤 2 -->
+            <div class="panel step-panel" data-panel="2" hidden>
+              <div class="panel-head">
+                <h3>第二步 · 件型判定</h3>
+                <span class="muted">小件 / 大件由「计费重量 + 外形尺寸」共同判定</span>
+              </div>
+
+              <div class="preset-row" id="presetRow"></div>
+
+              <div class="form-grid four">
+                <label class="field">
+                  <span class="label">长 <em>cm</em></span>
+                  <input class="input" id="dimsL" type="number" min="1" max="300" step="1" placeholder="0" />
+                </label>
+                <label class="field">
+                  <span class="label">宽 <em>cm</em></span>
+                  <input class="input" id="dimsW" type="number" min="1" max="300" step="1" placeholder="0" />
+                </label>
+                <label class="field">
+                  <span class="label">高 <em>cm</em></span>
+                  <input class="input" id="dimsH" type="number" min="1" max="300" step="1" placeholder="0" />
+                </label>
+                <label class="field">
+                  <span class="label">实际重量 <em>kg</em></span>
+                  <input class="input" id="weightInput" type="number" min="0.1" max="200" step="0.1" placeholder="0.0" />
+                </label>
+              </div>
+
+              <div class="measure-actions">
+                <button class="btn btn-outline btn-sm" type="button" id="btnMeasure">
+                  <svg class="ic"><use href="#i-scale"></use></svg>模拟称重与量方
+                </button>
+                <span class="muted">演示模式下按单号生成一组尺寸与重量，可手动修改。</span>
+              </div>
+
+              <div class="measure-grid" id="measureGrid"></div>
+              <div id="classifyResult"></div>
+
+              <div class="panel-foot">
+                <button class="btn btn-ghost" type="button" id="btnBackStep1">上一步</button>
+                <button class="btn btn-primary" type="button" id="btnToStep3" disabled>
+                  进入计费<svg class="ic"><use href="#i-arrow"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 步骤 3 -->
+            <div class="panel step-panel" data-panel="3" hidden>
+              <div class="panel-head">
+                <h3>第三步 · 增值服务</h3>
+                <span class="muted">增值服务不计入折扣，单独计入应收合计</span>
+              </div>
+
+              <div class="service-grid" id="serviceGrid"></div>
+
+              <div class="panel-sub">
+                <h3>优惠与权益</h3>
+                <span class="muted">会员折扣与学生优惠不叠加，系统自动取优惠力度较大的一项</span>
+              </div>
+              <div class="discount-block" id="discountBlock"></div>
+
+              <div class="panel-foot">
+                <button class="btn btn-ghost" type="button" id="btnBackStep2">上一步</button>
+                <span class="muted">应收金额与支付方式见右侧结算栏</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 结算栏 -->
+          <aside class="charge-side">
+            <div class="panel summary" id="summaryCard">
+              <div class="summary-head">
+                <span class="summary-eyebrow">应收合计</span>
+                <div class="summary-total" id="summaryTotal">¥ 0.00</div>
+                <div class="summary-sub" id="summarySub">等待识别单号</div>
+              </div>
+              <div class="summary-body">
+                <div class="summary-lines" id="summaryLines">
+                  <div class="empty-tip">识别单号并完成件型判定后，这里会显示逐项费用。</div>
+                </div>
+                <div class="summary-section-title">支付方式</div>
+                <div class="pay-methods" id="payMethods"></div>
+                <button class="btn btn-primary btn-lg btn-block" type="button" id="btnPay" disabled>
+                  确认收款
+                </button>
+                <p class="summary-note">演示支付：不产生真实扣款，不调用任何支付接口。</p>
+              </div>
+            </div>
+            <div class="side-tips">
+              <div class="tip-row"><svg class="ic"><use href="#i-box"></use></svg><span>小件 1 元 / 份、大件 3 元 / 份为项目拟定单价</span></div>
+              <div class="tip-row"><svg class="ic"><use href="#i-bolt"></use></svg><span>加急订单进入小车调度队列优先派送</span></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 多件合并 ================= -->
+      <section class="view" id="view-batch" data-title="多件合并结算">
+        <div class="view-head">
+          <div>
+            <h2>多件合并结算</h2>
+            <p>同一收件点位的多件快递可合并为一单，由一台小车统一转运。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="btnBatchDemo">
+              <svg class="ic"><use href="#i-layers"></use></svg>生成演示清单
+            </button>
+          </div>
+        </div>
+
+        <div class="batch-layout">
+          <div class="batch-main">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>合并清单</h3>
+                <span class="muted" id="batchCount">共 0 件</span>
+              </div>
+              <div class="batch-add">
+                <input class="input" id="batchWaybill" type="text" maxlength="24" placeholder="输入单号加入清单，例如 YT1234567890123" />
+                <button class="btn btn-soft btn-sm" type="button" id="btnBatchAdd">加入清单</button>
+              </div>
+              <label class="field batch-dest">
+                <span class="label">统一送达点位</span>
+                <select id="batchDest" class="input"></select>
+              </label>
+              <div class="batch-list" id="batchList"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>整单增值服务</h3>
+                <span class="muted">整单只收一次</span>
+              </div>
+              <div class="service-grid compact" id="batchServiceGrid"></div>
+            </div>
+          </div>
+
+          <aside class="charge-side">
+            <div class="panel summary">
+              <div class="summary-head">
+                <span class="summary-eyebrow">合并应收</span>
+                <div class="summary-total" id="batchTotal">¥ 0.00</div>
+                <div class="summary-sub" id="batchSub">清单为空</div>
+              </div>
+              <div class="summary-body">
+                <div class="summary-lines" id="batchLines">
+                  <div class="empty-tip">加入至少一件快递后可合并结算。</div>
+                </div>
+                <div class="summary-section-title">支付方式</div>
+                <div class="pay-methods" id="batchPayMethods"></div>
+                <button class="btn btn-primary btn-lg btn-block" type="button" id="btnBatchPay" disabled>确认收款</button>
+                <p class="summary-note">多件合并同一线路，第二件起每件减免 0.30 元，最多减免 1.50 元。</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 收费标准 ================= -->
+      <section class="view" id="view-rates" data-title="收费标准">
+        <div class="view-head">
+          <div>
+            <h2>收费标准</h2>
+            <p>收费规则、件型判定标准与增值服务价格，页面所有计费均按本页规则执行。</p>
+          </div>
+          <div class="head-actions"><span class="badge badge-soft">拟定口径 · 演示价</span></div>
+        </div>
+        <div id="ratesBody"></div>
+      </section>
+
+      <!-- ================= 订单与营收 ================= -->
+      <section class="view" id="view-stats" data-title="订单与营收">
+        <div class="view-head">
+          <div>
+            <h2>订单与营收</h2>
+            <p>今日收费记录与营收结构（本地模拟数据，可随收款实时累加）。</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="btnExport">
+              <svg class="ic"><use href="#i-download"></use></svg>导出 CSV
+            </button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnResetData">
+              <svg class="ic"><use href="#i-refresh"></use></svg>重置演示数据
+            </button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="chart-grid">
+          <div class="panel chart-card">
+            <div class="panel-head"><h3>今日分时营收</h3><span class="muted">单位：元</span></div>
+            <div id="hourChart" class="chart-body"></div>
+          </div>
+          <div class="panel chart-card">
+            <div class="panel-head"><h3>件型与支付结构</h3><span class="muted">按订单数</span></div>
+            <div id="mixChart" class="chart-body"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>收费流水</h3>
+            <div class="seg" id="orderFilter">
+              <button class="seg-btn is-active" type="button" data-filter="all">全部</button>
+              <button class="seg-btn" type="button" data-filter="small">小件</button>
+              <button class="seg-btn" type="button" data-filter="large">大件</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="table" id="orderTable"></table></div>
+        </div>
+      </section>
+
+      <!-- ================= 小车调度 ================= -->
+      <section class="view" id="view-fleet" data-title="小车调度">
+        <div class="view-head">
+          <div>
+            <h2>小车调度</h2>
+            <p>一辆无人配送车的实时状态、固定线路运行与任务队列（状态为模拟演示）。</p>
+          </div>
+          <div class="head-actions"><span class="badge badge-green"><span class="live-dot"></span>调度在线</span></div>
+        </div>
+
+        <div class="fleet-grid" id="fleetGrid"></div>
+
+        <div class="fleet-layout">
+          <div class="panel map-card">
+            <div class="panel-head"><h3>校园固定线路示意</h3><span class="muted">南门驿站 ↔ 各宿舍 / 教学点位</span></div>
+            <div class="map-wrap" id="mapWrap"></div>
+            <div class="map-legend">
+              <span><i class="dot dot-run"></i>在途车辆</span>
+              <span><i class="dot dot-idle"></i>待命</span>
+              <span><i class="dot dot-charge"></i>充电中</span>
+              <span><i class="dot dot-station"></i>快递驿站</span>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>任务队列</h3><span class="muted" id="taskCount">0 条</span></div>
+            <div class="task-list" id="taskList"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="foot">
+      <span>校园快递智能小车 · 收费终端演示原型 v1.0</span>
+      <span>页面数据均为前端模拟，不代表真实经营数据</span>
+    </footer>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/qr.js"></script>
+<script src="assets/js/pricing.js"></script>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/charge.js"></script>
+<script src="assets/js/batch.js"></script>
+<script src="assets/js/pages.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/boot.js"></script>
+</body>
+</html>
